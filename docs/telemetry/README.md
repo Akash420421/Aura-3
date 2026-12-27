@@ -33,7 +33,9 @@ Only the first three fields belong in the request body. The service rejects extr
 
 ## If you decline
 
-You can use AntiGem without sharing activity. The service has an optional, separately disabled counter for **reported declines**. The beta explains this before asking. Choosing **No thanks** saves the choice locally and attempts one empty request. The client never retries. Dismissing the upgrade notice, reopening the app or turning off previously enabled sharing sends no decline request.
+You can use AntiGem without sharing activity. The service has an optional, separately disabled counter for **reported declines**. The beta explains this before asking. Choosing **No thanks** saves the choice locally and attempts one empty request. The client never retries. Reopening the app or turning off previously enabled sharing sends no decline request.
+
+After an update, Back and outside taps leave the prompt open. Closing the app without choosing leaves the decision pending. Beta 8 saved a dismissed prompt as sharing off, just like an explicit decline. Later versions preserve that setting. You can change it under **Settings → Privacy & analytics**.
 
 The decline request has no body, device ID, account, app version, platform or country field. Cloudflare still handles the network connection, including the IP address. The Worker skips the IP and country lookups for this route and increments one number for the UTC month. There is no individual entry to look up or delete. A paused Worker rejects the request. The server flags do not suppress client attempts.
 

@@ -37,6 +37,7 @@
 
 ## 2026-12-27 · Android privacy choice
 
+- Upgrade prompt follow-up. Compared the dialog in Mangi-11/Eta `0fbbd4b` (GPL-3.0), `ui/screens/settings/SettingsScreen.kt:393–411`. AntiGem keeps the full-screen notice open on Back and outside taps until **I agree** or **No thanks** is selected. Existing choices and Welcome navigation stay intact. Added Android Back tests for both choices and a restart case for unanswered prompts. Execution pending.
 - Compared Mangi-11/Eta `0fbbd4b` (GPL-3.0), `ui/components/SpeechControls.kt` and `ui/screens/settings/SettingsScreen.kt`. AntiGem reuses its primary glass capsule, readable secondary action and grouped Settings rows. The empty decline request is explained beside the buttons. Both choices keep full app access.
 - Officially signed stable and beta releases present an unnumbered page after Welcome and use the existing notice queue for upgrades. The five numbered setup pages and their saved names stay intact. **Settings → Privacy & analytics** is local to this installation. See [rollout](../telemetry/PLAN.md).
 - Debug previews save locally and show an offline notice instead of the decline disclosure. Alpha and differently signed releases omit the workflow. This follow-up is pending compilation and tests.
