@@ -7306,7 +7306,7 @@
     "settings.power.display": "Keep the screen on during work",
     "settings.power.displayHint": "While AntiGem is visible, keep the display on for the same work. You can still lock the screen.",
     "settings.power.autoTimeout": "Automatic timeout",
-    "settings.power.autoLimit": "1 min to 24 h. Default 10 min. The display timer starts with work. The CPU timer starts the first time you leave or lock the screen. Each stops early when work ends.",
+    "settings.power.autoLimit": "1 min to 24 h. Default 1 h. The display timer starts with work. The CPU timer starts the first time you leave AntiGem or turn off the screen. Each stops early when work ends.",
     "settings.power.manualTimeout": "Manual wake lock timeout",
     "settings.power.manualHint": "1 min to 24 h. Default 1 h. Applies to the switch below, Acquire wakelock in the notification and termux-wake-lock. The screen can turn off.",
     "settings.power.manual": "Hold a manual CPU wake lock",
