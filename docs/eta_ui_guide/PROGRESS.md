@@ -35,6 +35,13 @@
 
 [Alpha onboarding](#2026-12-16--alpha-onboarding) and the [first-launch warning](#2026-12-17--alpha-onboarding--first-launch-warning) are separate changes. Source changes only, awaiting authorized verification.
 
+## 2026-12-27 · Android privacy choice
+
+- Compared Mangi-11/Eta `0fbbd4b` (GPL-3.0), `ui/components/SpeechControls.kt` and `ui/screens/settings/SettingsScreen.kt`. AntiGem reuses its primary glass capsule, readable secondary action and grouped Settings rows. The empty decline request is explained beside the buttons. Both choices keep full app access.
+- Officially signed stable and beta releases present an unnumbered page after Welcome and use the existing notice queue for upgrades. The five numbered setup pages and their saved names stay intact. **Settings → Privacy & analytics** is local to this installation. See [rollout](../telemetry/PLAN.md).
+- Debug previews save locally and show an offline notice instead of the decline disclosure. Alpha and differently signed releases omit the workflow. This follow-up is pending compilation and tests.
+- Before this follow-up, release Kotlin compilation and 10 analytics tests passed with `-Pnetcap=bundle`. Phone review pending. Check the disclosure and both actions with large text, a short screen, translations and TalkBack. Try Back, resume, offline deletion, failed saves, settings search and a change of connection mode.
+
 ## 2026-12-27 · 8.5 and 8.7 · Termux package mirrors
 
 - Compared the search, group filter and lazy rows in Mangi-11/Eta `0fbbd4b`, `ui/components/AgentModelPicker.kt`. AntiGem uses an anchored region menu beside search, radio rows and an explicit action in a shared sheet. The optional speed test uses only the current list. Availability, sampled speed and the selected source are distinct.

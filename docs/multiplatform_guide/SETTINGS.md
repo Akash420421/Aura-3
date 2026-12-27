@@ -95,6 +95,7 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `CONNECTIONS` | [22](22.md) | Pending | Pending |
 | `DEVICE_TOOLS` | [38](38.md) | Pending | Pending |
 | `EXTENSIONS` | [25](25.md) | Pending | Pending |
+| `ANALYTICS` | [Telemetry](../telemetry/README.md) | Officially signed Android stable and beta, standard package. Non-alpha debug gets a local preview with the dashboard offline. Alpha and other releases hide this page. All rows LOCAL in every connection mode. No login or agent required. Offline stop available. Live deletion requires service confirmation. No Jarvis or MCP consent setter. | Deferred pending desktop identity, storage and UI |
 | `DATA_RECOVERY` | [38](38.md) | Pending | Pending |
 | `ABOUT_HELP` | [38](38.md) | Pending | Pending |
 | `AGENT_SELECTION` | [23](23.md) | Pending | Pending |
