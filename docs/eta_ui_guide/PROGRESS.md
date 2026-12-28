@@ -86,6 +86,13 @@
 
 ## Phase log
 
+### 2026-12-28 · Phase 4 · Wide tables in Android chat
+
+- Compared Mangi-11/Eta [MarkdownContent.kt at 0fbbd4b](https://github.com/Mangi-11/Eta/blob/0fbbd4b0b1a3559815bbc3f2cb830db529775e95/app/src/main/kotlin/io/github/mangi/eta/ui/markdown/MarkdownContent.kt#L672-L792), [AgentWorkProcess.kt](https://github.com/Mangi-11/Eta/blob/0fbbd4b0b1a3559815bbc3f2cb830db529775e95/app/src/main/kotlin/io/github/mangi/eta/ui/components/chat/AgentWorkProcess.kt#L498-L544) and the local pinned `AgentChatInputBar.kt` (GPLv3). Retained the 72–260 dp grid widths, 12 dp corners, single horizontal scroll and top-aligned disclosure motion. AntiGem adds compact row cards and a pinned identifier for the wide grids in [#495](https://github.com/antigem/antigem/issues/495).
+- Android chat checks styled cell widths, including inline placeholders. Two-column and fitting tables use Grid. Overflowing tables with three or more columns offer Cards and Grid. Cards show the first value and up to three fields. The double arrow opens all fields and all rows together. Tables longer than five rows also have a separate row control. Manual choices follow the table across streaming updates. The [Android guide](../../app/src/main/guide/app.md#read-a-wide-table-in-chat) describes the controls.
+- Chat selection uses the original cell order. Select all includes folded data, and selection hit targets and handles respect clipped columns. The shared parser, desktop renderer, exports, agent protocols and connection modes are unchanged.
+- Source review only. Added `ChatTableLayoutTest` and `ChatTableUiTest`. Compilation, test execution and phone review remain pending. Check narrow and floating windows, RTL with enlarged type, TalkBack, disabled motion, grid links and selection, streaming, rapid toggles, and a long ten-column table on an older phone.
+
 ### 2026-12-28 · Phase 2 · Dropdown shadows
 
 - Compared the anchored popup in Mangi-11’s [Eta model picker at 0fbbd4b](https://github.com/Mangi-11/Eta/blob/0fbbd4b0b1a3559815bbc3f2cb830db529775e95/app/src/main/kotlin/io/github/mangi/eta/ui/components/AgentModelPicker.kt#L338-L465) (GPLv3). AntiGem keeps the anchor, sizing, motion and focus rules. Solid menus replace the outer shadow with a 0.5 dp edge or keep their existing border. Glass menus keep their stroke and pass no shadow.
