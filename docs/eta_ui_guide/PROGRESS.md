@@ -35,6 +35,12 @@
 
 [Alpha onboarding](#2026-12-16--alpha-onboarding) and the [first-launch warning](#2026-12-17--alpha-onboarding--first-launch-warning) are separate changes. Source changes only, awaiting authorized verification.
 
+## 2026-12-28 · Android full-screen image viewers
+
+- Compared Mangi-11/Eta `0fbbd4b` (GPL-3.0), `AgentAppShell.kt`, `TopBarBackdrop.kt` and `AgentModelPicker.kt`. Chat and Mini Apps reuse AntiGem’s balanced chat header, circular actions and dialog-local backdrop. Video uses the solid fallback. Chat keeps Download and Reset Zoom, Mini Apps keeps Share. Tap a chat image to hide or restore the controls.
+- [#494](https://github.com/antigem/antigem/issues/494) uses a display-independent Coil request for both viewers. Smaller raster images retain their original detail. The longest edge is limited to 2560 px, or 1920 px on the economical path. Chat previews are unchanged.
+- Compilation and phone review pending. Compare fine text on the reported 1344 × 756 JPEG, large photos, and swiping between photos and video. Check title alignment while zooming, cutouts, TalkBack, light and dark themes, glass on and off, and Download and Share.
+
 ## 2026-12-27 · Android privacy choice
 
 - Upgrade prompt follow-up. Compared the dialog in Mangi-11/Eta `0fbbd4b` (GPL-3.0), `ui/screens/settings/SettingsScreen.kt:393–411`. AntiGem keeps the full-screen notice open on Back and outside taps until **I agree** or **No thanks** is selected. Existing choices and Welcome navigation stay intact. Added Android Back tests for both choices and a restart case for unanswered prompts. Execution pending.
