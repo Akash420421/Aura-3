@@ -1820,8 +1820,7 @@ object JarvisController {
         if (vm.allConversations.value.find { it.id == id }?.isRunning == true) {
             return "That chat is busy working, so nothing was sent. Do not interrupt it: handle the request yourself, or ask the user."
         }
-        JarvisTasks.adopt(id, agentOfChat(id), text, owner)
-        return JarvisTasks.reply(id, text, interrupt = false)
+        return JarvisTasks.adoptAndReply(id, agentOfChat(id), text, owner)
     }
 
     /** Claude Code's effort levels, for a model whose own list is not known (yet). */
