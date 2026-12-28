@@ -16,7 +16,8 @@ With Page icons only or Two pills selected under Tap action & overview, tap Try 
 
 ## Bottom navigation
 Open Settings → Chat & navigation → Bottom navigation. Set Navigation style to Bottom bar or Both. Choose Floating pills to turn the bar off and return to your saved pills. This setting controls the main Android window.
-Under Pinned pages and chats, choose at least three pages. You can pin every available page. Drag the handles to change their order. Try the bottom bar is a local preview.
+Under Pinned pages and chats, choose at least three pages. You can pin every available page. Drag the handles to change their order.
+With Floating pills selected, tap **Try the bottom bar** to see the bar without changing your navigation style. Tap or drag across the sample to try a tab. The preview stays in Settings.
 Tap an icon to open a page. Swipe sideways to see more icons. To select by dragging, hold an icon first, slide across the row and release on the page you want.
 In chat, the icons share the message box. The sidebar slides over them. Tap outside the three-dot menu to dismiss it before switching pages.
 In Browser, use the upper row for browser controls and the lower row to switch app pages. Tap the tab count to see open web pages. The app icons stay below the tab overview controls.
@@ -59,6 +60,10 @@ Use Choose picture to pick a photo. AntiGem keeps a local copy that you can sele
 
 Open Settings → Appearance → Glass & motion. Turn off **Menu expansion** for a lighter fade and zoom, then tap **Try menu** to preview it. Devices without full expansion support use the lighter effect automatically. Turning off animations in Android skips both effects.
 
+## Crop a Jarvis picture or shortcut icon
+
+Use the zoom slider to adjust the crop. TalkBack calls it **Picture zoom**. Focus the image and choose **Move left**, **Move right**, **Move up** or **Move down** in its actions. Only directions with room to move are available. A keyboard’s arrow keys also move the picture. Tap **Save** when finished.
+
 ## Preview pet actions
 
 Open Settings → Appearance → Pets → Customize. Under **Try action**, tap any button to preview a reaction. Tap it again to replay it, or tap another button to switch reactions. For imported pets, **What it does while agents work** also lets you preview each animation state.
@@ -71,6 +76,9 @@ Choose the project from the header before starting. In an existing chat the proj
 Open Settings → Chat & navigation → Sidebar. Turn on **Show agent filter row** to tap an agent directly. The icons start in monochrome. Turn on **Use color in the agent filter row** to show agent colors. Swipe the row to see more agents. The first icon restores **All chats** and keeps the current project filter. The dropdown still includes workspace grouping and archived chats.
 
 Turn on **Show agent icons on chats** to add an icon beside each title. Turn on **Use color for chat icons** to show agent colors independently of the new-chat picker. Agent names, project names and time since last activity have separate switches. Project names are omitted when the workspace is already selected or chats are grouped by workspace. **Icons in the All chats menu** affects only the dropdown.
+
+## Preview math and diagrams
+Open Settings → Chat & navigation → Math & diagrams. Choose **Preview format** to inspect an example without changing any switches. A disabled format shows its source. Turn on the matching format to see a small illustration. For the full renderer, open **Syntax & examples**. Formats marked **Requires the offline bundle** need the download on this device.
 
 ## Find Codex subagents
 Open the chat sidebar and find the Codex chat that started the work. Tap the number and arrow beside its title to expand its subagents. Tap a child to open its conversation. A child with its own number can also be expanded. If a filter hides the parent, switch to **All chats** and **All projects**.
