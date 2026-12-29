@@ -1664,7 +1664,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
      */
     val screenFeed: StateFlow<ScreenFeed> =
         combine(store.currentConversation, agentMessages, agentLoading, ChatTails.version) { conv, msgs, loading, _ ->
-            val out = ChatTails.pick(conv?.id, conv?.agent, messagesForChat(conv, msgs), loading)
+            val out = ChatTails.pick(
+                conv?.id, conv?.agent, messagesForChat(conv, msgs), loading,
+                cloud = conv?.isCloud == true, keepForRetry = conv != null && agyBackend.keepCloudTailForRetry == conv.id
+            )
             val shownLoading = loading || ChatTails.awaitingAgent(conv?.id)
             ScreenFeed(conv?.id, out, shownLoading)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, ScreenFeed(store.currentConversation.value?.id, agentMessages.value, agentLoading.value))
