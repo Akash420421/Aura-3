@@ -14026,6 +14026,8 @@
     "chat.btw.firstMessage": "Send a message in this chat before asking a side question.",
     "chat.btw.codexHint": "Open a temporary Codex side chat with this chat’s context and permissions",
     "chat.btw.codexTools": "Follow-ups stay here. Codex can use tools and change files under your current permissions.",
+    "capture.pinQuick": "Pin Quick actions",
+    "capture.pinVoice": "Pin Voice notes",
     "capture.actionsDescription": "Chat, screenshot or voice note",
     "capture.addToChat": "Add to chat",
     "capture.askAi": "Ask AI",
