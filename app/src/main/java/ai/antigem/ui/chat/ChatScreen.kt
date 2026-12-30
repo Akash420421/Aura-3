@@ -1773,8 +1773,15 @@ fun ChatScreen(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val showVoiceSwitcher = !isInFloatingWindow && conversationBackStack.isEmpty()
+    val modePagerState = androidx.compose.foundation.pager.rememberPagerState(
+        initialPage = 0,
+        pageCount = { if (showVoiceSwitcher) 2 else 1 }
+    )
+    val isVoiceTab = showVoiceSwitcher && modePagerState.currentPage == 1
 
     val newChat: () -> Unit = {
+        if (isVoiceTab) scope.launch { modePagerState.animateScrollToPage(0) }
         navigation.rememberMainChat()
         drawerState.closeForChat()
         ai.antigem.ui.teams.TeamsNav.closeMainChat()
@@ -1858,7 +1865,14 @@ fun ChatScreen(
                     conversationBackStack.removeAll { it.equals(id, ignoreCase = true) }
                     viewModel.deleteConversation(id)
                 },
-                backdrop = backdrop
+                backdrop = backdrop,
+                isVoiceTab = isVoiceTab,
+                onSelectVoiceTab = if (showVoiceSwitcher) {
+                    { wantVoice ->
+                        if (wantVoice) keyboardController?.hide()
+                        scope.launch { modePagerState.animateScrollToPage(if (wantVoice) 1 else 0) }
+                    }
+                } else null
             )
         }
     }
@@ -2705,7 +2719,10 @@ fun ChatScreen(
             queuedMessages = queuedMessages,
             onSendQueuedNow = { viewModel.sendQueuedNow(it) },
             onDeleteQueued = { viewModel.deleteQueued(it) },
-            onStartVoiceCall = if (isAgyChat || isCodexChat) onStartVoiceCall else null,
+            onStartVoiceCall = if (showVoiceSwitcher) ({
+                keyboardController?.hide()
+                scope.launch { modePagerState.animateScrollToPage(1) }
+            }) else if (isAgyChat || isCodexChat) onStartVoiceCall else null,
             voiceCallActive = voiceCall.active,
             expanded = inputExpanded,
             onExpandedChange = { inputExpanded = it },
@@ -2895,13 +2912,26 @@ fun ChatScreen(
                 onChatDeleted = { ai.antigem.ui.teams.TeamsNav.closeMainChat() }
             )
         } else ChatFrame(
-            expanded = inputExpanded,
+            expanded = inputExpanded && !isVoiceTab,
             historyOpen = drawerState.open,
             listState = listState,
             header = header,
-            footer = chatFooter,
-            suggestions = chatSuggestions
+            footer = { if (!isVoiceTab) chatFooter() },
+            suggestions = { below -> if (!isVoiceTab) chatSuggestions(below) }
         ) { edges ->
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = modePagerState,
+                userScrollEnabled = showVoiceSwitcher && !drawerState.revealed && !inputExpanded,
+                modifier = Modifier.fillMaxSize()
+            ) { page ->
+                if (page == 1) {
+                    ai.antigem.ui.voice.AuraVoicePage(
+                        isVisible = isVoiceTab,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    return@HorizontalPager
+                }
+                Box(Modifier.fillMaxSize()) {
             val sysStatus = systemConnectionState.status
             val isServerInitializing = sysStatus == ai.antigem.data.remote.SystemStatus.STARTING || sysStatus == ai.antigem.data.remote.SystemStatus.ACQUIRING_CSRF || (sysStatus == ai.antigem.data.remote.SystemStatus.OFFLINE && isInitialGracePeriod)
             val isServerStopped = sysStatus == ai.antigem.data.remote.SystemStatus.OFFLINE &&
@@ -3175,15 +3205,10 @@ fun ChatScreen(
                                 }
                             } else {
                                 if (minHeight >= 124.dp || !isFreshNewChat) {
-                                    Text(
-                                        text = L.chat.screen.whatAreWeBuilding,
-                                        fontSize = 22.sp,
-                                        lineHeight = 28.sp,
-                                        letterSpacing = (-0.55).sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.semantics { heading() }
+                                    ai.antigem.ui.voice.AuraChatEmptyState(
+                                        onPromptSelected = { prompt ->
+                                            inputState.setTextAndPlaceCursorAtEnd(prompt)
+                                        }
                                     )
                                 }
                             }
@@ -3516,6 +3541,8 @@ fun ChatScreen(
                 PromptJumpHold.release(listState)
                 shouldAutoScroll = true
                 scope.launch { listState.scrollToItem(feedItems.size + if (showWorkingRow) 1 else 0) }
+            }
+                }
             }
         }
     }

@@ -19,8 +19,20 @@ import ai.antigem.ui.drawer.ChatHeaderActionsMenu
 import ai.antigem.ui.drawer.ClaudeDrawerActions
 import ai.antigem.ui.onboarding.MenuTipAnchor
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.focusable
@@ -53,6 +65,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.*
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ChatHeader(
     title: String,
@@ -78,7 +91,9 @@ internal fun ChatHeader(
     onFork: (String) -> Unit,
     onDelete: (String) -> Unit,
     backdrop: top.yukonga.miuix.kmp.blur.Backdrop?,
-    folderDraft: Conversation? = null
+    folderDraft: Conversation? = null,
+    isVoiceTab: Boolean = false,
+    onSelectVoiceTab: ((Boolean) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val ink = MaterialTheme.colorScheme.onSurface
@@ -125,7 +140,23 @@ internal fun ChatHeader(
             },
             end = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    visible.forEach { id ->
+                    if (onSelectVoiceTab != null) {
+                        // Clean single New Chat button (matching Screenshot 1 & 2 layout); long-press opens shortcuts menu
+                        Box(
+                            Modifier.chatAnchor(more)
+                                .combinedClickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    role = Role.Button,
+                                    onClickLabel = L.chat.screen.newChat,
+                                    onLongClickLabel = L.chat.screen.chatMenu,
+                                    onLongClick = { menuOpen = true },
+                                    onClick = onNewChat
+                                )
+                        ) {
+                            NewChatButton(onNewChat, backdrop)
+                        }
+                    } else visible.forEach { id ->
                         key(id) {
                             when (id) {
                                 "newchat" -> NewChatButton(onNewChat, backdrop)
@@ -150,7 +181,12 @@ internal fun ChatHeader(
                 }
             },
             center = {
-                Column(
+                if (onSelectVoiceTab != null) {
+                    ChatVoicePillSwitcher(
+                        isVoiceTab = isVoiceTab,
+                        onSelectVoiceTab = onSelectVoiceTab
+                    )
+                } else Column(
                     Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -226,6 +262,92 @@ internal fun ChatHeader(
             },
             confirmButton = { TextButton(onClick = { awakeOpen = false }) { Text(L.common.close) } }
         )
+    }
+}
+
+@Composable
+private fun ChatVoicePillSwitcher(
+    isVoiceTab: Boolean,
+    onSelectVoiceTab: (Boolean) -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.surface.luminance() < 0.5f
+    val pillWidth = 152.dp
+    val thumbOffset by animateDpAsState(
+        targetValue = if (isVoiceTab) 74.dp else 0.dp,
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
+        label = "ChatVoiceThumb"
+    )
+    Box(
+        modifier = Modifier
+            .width(pillWidth)
+            .height(38.dp)
+            .uiSurfacePanel(CircleShape)
+            .padding(3.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = thumbOffset)
+                .width(72.dp)
+                .fillMaxHeight()
+                .clip(CircleShape)
+                .background(
+                    if (dark) colors.surfaceContainerHighest.copy(alpha = 0.92f)
+                    else colors.surface.copy(alpha = 0.96f)
+                )
+        )
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            val chatColor by animateColorAsState(
+                if (!isVoiceTab) colors.onSurface else colors.onSurfaceVariant,
+                tween(150),
+                label = "ChatTabInk"
+            )
+            val voiceColor by animateColorAsState(
+                if (isVoiceTab) colors.onSurface else colors.onSurfaceVariant,
+                tween(150),
+                label = "VoiceTabInk"
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        role = Role.Tab
+                    ) { onSelectVoiceTab(false) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "Chat",
+                    fontSize = 13.5.sp,
+                    fontWeight = if (!isVoiceTab) FontWeight.SemiBold else FontWeight.Medium,
+                    color = chatColor,
+                    maxLines = 1
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        role = Role.Tab
+                    ) { onSelectVoiceTab(true) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "Voice",
+                    fontSize = 13.5.sp,
+                    fontWeight = if (isVoiceTab) FontWeight.SemiBold else FontWeight.Medium,
+                    color = voiceColor,
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 

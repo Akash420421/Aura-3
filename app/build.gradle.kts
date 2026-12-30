@@ -260,6 +260,10 @@ dependencies {
   // native library is downloaded at runtime (see packaging.jniLibs). Same version as RuntimeVersion in the bridge's
   // pkg/localllm: change both together.
   implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+  // ML Kit offline OCR (Latin + Devanagari) & subject segmentation for deepx-jarvis backend
+  implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+  implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.2")
+  implementation("com.google.android.gms:play-services-mlkit-text-recognition-devanagari:16.0.2")
   implementation("com.google.zxing:core:3.5.3")
   implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
 

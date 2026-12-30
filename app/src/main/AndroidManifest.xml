@@ -48,6 +48,9 @@
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
     <!-- Private Space: fingerprint unlock (BiometricPrompt, Android 9+) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- deepx-jarvis voice backend capabilities -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
@@ -783,6 +786,49 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
+
+        <!-- deepx-jarvis voice backend: ML Kit auto-download, services, and screen control -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="ocr,ocr_devanagari,subject_segment" />
+
+        <service
+            android:name="ai.skydive.agent.service.McpService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse|microphone">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Persistent DeepX voice assistant session and local loopback MCP bridge" />
+        </service>
+
+        <service
+            android:name="ai.skydive.agent.overlay.OverlayService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Visual guidance highlights and floating voice helper" />
+        </service>
+
+        <service
+            android:name="ai.skydive.agent.accessibility.SkydiveAccessibilityService"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/accessibility_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/skydive_accessibility_config" />
+        </service>
+
+        <receiver
+            android:name="ai.skydive.agent.service.CallActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

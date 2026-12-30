@@ -31,11 +31,17 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -683,7 +689,73 @@ fun ChatInputBar(
                 appQueue != null || queuedMessages.isNotEmpty() || attachments.isNotEmpty() -> 8.dp
                 // The 48 dp chip targets already leave 10 dp below their visible pills.
                 chipsVisible -> 0.dp
-                else -> 14.dp
+                else -> 6.dp
+            }
+            // Floating Thinking + compact Model liquid-glass pills above the composer (Screenshot 1 layout)
+            if (!expanded && !isRecordingAudio && !isLiveDictating) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val colors = MaterialTheme.colorScheme
+                    val thinkingText = when (thinkingPreference.level) {
+                        ai.antigem.domain.model.ThinkingLevel.OFF -> "Thinking: Off"
+                        ai.antigem.domain.model.ThinkingLevel.LOW -> "Thinking: Low"
+                        ai.antigem.domain.model.ThinkingLevel.MEDIUM -> "Thinking: Medium"
+                        ai.antigem.domain.model.ThinkingLevel.HIGH -> "Thinking: High"
+                        ai.antigem.domain.model.ThinkingLevel.CUSTOM -> "Thinking: ${thinkingPreference.activeTokens / 1024}K"
+                    }
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .uiSurfacePanel(CircleShape)
+                            .clickable(role = Role.Button, onClick = onOpenThinkingSelector)
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            Icons.Outlined.Psychology,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                            tint = colors.onSurface
+                        )
+                        Text(
+                            thinkingText,
+                            style = ChatType.effort,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .uiSurfacePanel(CircleShape)
+                            .clickable(role = Role.Button, onClick = onOpenModelSelector)
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            selectedModel.displayName,
+                            style = ChatType.effort,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Icon(
+                            Icons.Default.KeyboardArrowDown,
+                            contentDescription = L.components.chatInputBar.switchModel,
+                            modifier = Modifier.size(14.dp),
+                            tint = colors.onSurfaceVariant
+                        )
+                    }
+                }
             }
             ComposerPanel(
                 modifier = Modifier.fillMaxWidth().weight(1f, fill = expanded)
@@ -725,35 +797,97 @@ fun ChatInputBar(
                             }
                         }
                     }
-                    ComposerEditor(
-                        state = textFieldState, hint = L.components.chatInputBar.replyToValue(agent.label()),
-                        requester = focusRequester, paste = paste, expanded = expanded, onExpandedChange = onExpandedChange,
-                        voice = voice, cancelling = cancelling, pickerVisible = pickerVisible, restoreEditor = restoreEditor,
-                        modifier = Modifier.weight(1f, fill = expanded)
-                    )
                     val sending = action == ComposerAction.Send || action == ComposerAction.Queue
-                    ComposerActions(
-                        name = selectedModel.displayName, quota = quota, familyColor = familyColor,
-                        onModel = onOpenModelSelector, onAttach = onAttachClick,
-                        onCall = onStartVoiceCall.takeUnless { isLiveDictating }, callActive = voiceCallActive,
-                        onDictate = if (voiceEnabled && !isStreaming && !voice) ::startLiveDictation else null,
-                        action = action,
-                        blocked = if (!sending || offerOffline) null else blocked ?: L.chat.screen.chooseApiModel.takeIf { needsApiModel },
-                        warning = sending && !sideQuestion && (isBackgroundActive || (isStreaming && !addingToQueue && !steering)),
-                        separateStop = isStreaming && canSend, onStop = onStopStreaming,
-                        onPrimary = {
-                            when (action) {
-                                ComposerAction.Stop -> onStopStreaming()
-                                ComposerAction.Send, ComposerAction.Queue -> sendDraft()
-                                ComposerAction.Record -> {
-                                    recordMode = AudioRecordMode.VOICE_NOTE
-                                    triggerMicClick()
-                                }
-                                ComposerAction.Transcribe -> startAutoTranscribe()
-                                ComposerAction.Inactive -> Unit
+                    val colors = MaterialTheme.colorScheme
+                    val dark = colors.surface.luminance() < 0.5f
+                    val useVoiceWavePrimary = !canSend && !isStreaming && !voice && onStartVoiceCall != null
+                    Row(
+                        modifier = Modifier.fillMaxWidth().then(if (expanded) Modifier.weight(1f) else Modifier),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        // Left circular '+' button (Screenshot 1 layout, AntiGem glass tokens)
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(colors.onSurface.copy(alpha = if (dark) 0.10f else 0.06f))
+                                .clickable(role = Role.Button, onClick = onAttachClick),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.Add,
+                                contentDescription = L.components.chatInputBar.addAttachments,
+                                modifier = Modifier.size(21.dp),
+                                tint = colors.onSurface
+                            )
+                        }
+                        ComposerEditor(
+                            state = textFieldState,
+                            hint = "Ask anything...",
+                            requester = focusRequester,
+                            paste = paste,
+                            expanded = expanded,
+                            onExpandedChange = onExpandedChange,
+                            voice = voice,
+                            cancelling = cancelling,
+                            pickerVisible = pickerVisible,
+                            restoreEditor = restoreEditor,
+                            modifier = Modifier.weight(1f).then(if (expanded) Modifier.fillMaxHeight() else Modifier)
+                        )
+                        if (voiceEnabled && !isStreaming && !voice) {
+                            IconButton(
+                                onClick = ::startLiveDictation,
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Mic,
+                                    contentDescription = L.components.chatInputBar.liveDictation,
+                                    modifier = Modifier.size(21.dp),
+                                    tint = colors.onSurfaceVariant
+                                )
                             }
                         }
-                    )
+                        if (isStreaming && canSend) {
+                            ComposerButton(ComposerAction.Stop, null, false, Modifier.size(38.dp), onStopStreaming)
+                        }
+                        if (useVoiceWavePrimary) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.primary)
+                                    .clickable(role = Role.Button) { onStartVoiceCall?.invoke() },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Rounded.GraphicEq,
+                                    contentDescription = L.components.chatInputBar.startVoiceCall,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = colors.onPrimary
+                                )
+                            }
+                        } else {
+                            ComposerButton(
+                                action = action,
+                                blocked = if (!sending || offerOffline) null else blocked ?: L.chat.screen.chooseApiModel.takeIf { needsApiModel },
+                                warning = sending && !sideQuestion && (isBackgroundActive || (isStreaming && !addingToQueue && !steering)),
+                                modifier = Modifier.size(38.dp),
+                                onClick = {
+                                    when (action) {
+                                        ComposerAction.Stop -> onStopStreaming()
+                                        ComposerAction.Send, ComposerAction.Queue -> sendDraft()
+                                        ComposerAction.Record -> {
+                                            recordMode = AudioRecordMode.VOICE_NOTE
+                                            triggerMicClick()
+                                        }
+                                        ComposerAction.Transcribe -> startAutoTranscribe()
+                                        ComposerAction.Inactive -> Unit
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }

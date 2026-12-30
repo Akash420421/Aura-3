@@ -77,7 +77,7 @@ internal fun Modifier.composerPanel(voice: Boolean, cancelling: Boolean, translu
     val page = if (allowGlass) LocalChatPage.current else null
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < .5f
-    val shape = remember { GlassShape(24.dp) }
+    val shape = remember { GlassShape(28.dp) }
     val width by animateDpAsState(if (voice) 1.dp else .5.dp, tween(160), label = "Voice rim width")
     val rim by animateColorAsState(
         when {
@@ -173,11 +173,10 @@ internal fun ComposerEditor(
             lineLimits = if (expanded) TextFieldLineLimits.MultiLine()
                 else TextFieldLineLimits.MultiLine(maxHeightInLines = 6),
             onTextLayout = { layout -> layout()?.let { longDraft = it.lineCount >= 3 } },
-            decorator = { field ->
-                // AntiGem's 120 dp baseline leaves 56 dp for the editor after the
-                // 48 dp controls and 8 dp padding at both edges. Eta starts at 36 dp.
-                Box(Modifier.fillMaxWidth().heightIn(min = maxOf(36.dp, 120.dp - 48.dp - 16.dp))
-                    .padding(horizontal = 6.dp, vertical = 5.dp)) {
+                    decorator = { field ->
+                Box(Modifier.fillMaxWidth().heightIn(min = 38.dp)
+                    .padding(horizontal = 6.dp, vertical = 5.dp),
+                    contentAlignment = Alignment.CenterStart) {
                     if (state.text.isEmpty()) {
                         val ink by animateColorAsState(
                             when {
