@@ -2719,10 +2719,13 @@ fun ChatScreen(
             queuedMessages = queuedMessages,
             onSendQueuedNow = { viewModel.sendQueuedNow(it) },
             onDeleteQueued = { viewModel.deleteQueued(it) },
-            onStartVoiceCall = if (showVoiceSwitcher) ({
-                keyboardController?.hide()
-                scope.launch { modePagerState.animateScrollToPage(1) }
-            }) else if (isAgyChat || isCodexChat) onStartVoiceCall else null,
+            onStartVoiceCall = if (showVoiceSwitcher) {
+                val openVoiceTab: () -> Unit = {
+                    keyboardController?.hide()
+                    scope.launch { modePagerState.animateScrollToPage(1) }
+                }
+                openVoiceTab
+            } else if (isAgyChat || isCodexChat) onStartVoiceCall else null,
             voiceCallActive = voiceCall.active,
             expanded = inputExpanded,
             onExpandedChange = { inputExpanded = it },
