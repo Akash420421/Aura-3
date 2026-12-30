@@ -1,5 +1,11 @@
 # Eta UI progress
 
+### 2026-12-30 · Android side question answers
+
+[Issue #524](https://github.com/antigem/antigem/issues/524) · Phase 4. Compared [Mangi-11/Eta `0fbbd4b`](https://github.com/Mangi-11/Eta/tree/0fbbd4b0b1a3559815bbc3f2cb830db529775e95/app/src/main/kotlin/io/github/mangi/eta/ui/markdown) (GPL-3.0), `MarkdownStyle.kt` and `MarkdownContent.kt`. The Android `/btw` sheet uses the chat’s answer typography, spacing, tables and horizontally scrolling code. AntiGem keeps syntax highlighting, expansion and snippet copying. **Copy answer** keeps the original Markdown.
+
+Web and file links open on tap by design. The sheet renders special fences as code and skips embedded media, previews, Run and tool cards in answers. Codex requests still use their separate approval panel. Added parser and sheet tests. Compilation, tests and phone review are pending. Check selection, long tables, link routing, follow-ups and reopening the sheet.
+
 ### 2026-12-30 · Android reader, drawer, attachments and chat backdrop
 
 Phases 2, 3, 5, 6 and 8.alpha. Compared the pinned [Mangi-11/Eta](https://github.com/Mangi-11/Eta/tree/0fbbd4b0b1a3559815bbc3f2cb830db529775e95/app/src/main/kotlin/io/github/mangi/eta/ui) (GPL-3.0) AgentAppShell, TopBarBackdrop, AgentModelPicker, GlassBackdrop, AgentChatBody, AgentChatInputBar and ConversationPanePanel. Keep AntiGem’s taller editor, project and agent controls and Material drawer. The user requested one filter row, long-press folder actions and an attachment sheet like the Claude reference on their phone. The sheet separates device pickers from workspace references. The drawer owns drag coordinates and the undo notice expires with its edit.
