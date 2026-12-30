@@ -173,6 +173,7 @@ fun ChatInputBar(
     isBackgroundActive: Boolean = false,
     /** Handles the send request and clears [textFieldState] when the draft is consumed. */
     onSendMessage: (String) -> Unit,
+    onQueueOffline: (suspend (String, ai.antigem.data.agent.queue.ReconnectMode) -> Unit)? = null,
     onStopStreaming: () -> Unit,
     attachments: List<ChatAttachment> = emptyList(),
     isUploadingAttachment: Boolean = false,
@@ -506,9 +507,22 @@ fun ChatInputBar(
         !isOnline -> offlineMessage
         else -> null
     }
+    val queuePrefs = messageQueue?.settings?.collectAsState()?.value
+    val offlineCommand by remember(textFieldState) { derivedStateOf {
+        textFieldState.text.firstOrNull { !it.isWhitespace() } == '/'
+    } }
+    val offerOffline = !isOnline && onQueueOffline != null && !attachmentsBusy && !isTranscribingAudio &&
+        queuePrefs?.enabled == true && queuePrefs.persist && !offlineCommand
+    var offlineDialog by remember(cascadeId) { mutableStateOf(false) }
+    if (offlineDialog && onQueueOffline != null) {
+        OfflineQueueDialog(offlineMessage, { offlineDialog = false }) { mode ->
+            onQueueOffline(textFieldState.text.toString(), mode)
+        }
+    }
     val currentBlock by rememberUpdatedState(blocked)
     val submit by rememberUpdatedState(onSendMessage)
     fun sendDraft() {
+        if (offerOffline) { offlineDialog = true; return }
         val reason = currentBlock
         if (reason != null) {
             Toast.makeText(context, reason, Toast.LENGTH_SHORT).show()
@@ -578,7 +592,7 @@ fun ChatInputBar(
     val cancelling by cancelPress.collectIsPressedAsState()
     val paste = remember(onPasteUris) { onPasteUris?.let { Modifier.pastedFilesReceiver(it) } ?: Modifier }
     val action = when {
-        canSend && addingToQueue -> ComposerAction.Queue
+        canSend && (addingToQueue || offerOffline) -> ComposerAction.Queue
         canSend -> ComposerAction.Send
         isStreaming -> ComposerAction.Stop
         !voiceEnabled || !voiceNotesEnabled || voice -> ComposerAction.Inactive
@@ -723,7 +737,7 @@ fun ChatInputBar(
                         onCall = onStartVoiceCall.takeUnless { isLiveDictating }, callActive = voiceCallActive,
                         onDictate = if (voiceEnabled && !isStreaming && !voice) ::startLiveDictation else null,
                         action = action,
-                        blocked = if (!sending) null else blocked ?: L.chat.screen.chooseApiModel.takeIf { needsApiModel },
+                        blocked = if (!sending || offerOffline) null else blocked ?: L.chat.screen.chooseApiModel.takeIf { needsApiModel },
                         warning = sending && !sideQuestion && (isBackgroundActive || (isStreaming && !addingToQueue && !steering)),
                         separateStop = isStreaming && canSend, onStop = onStopStreaming,
                         onPrimary = {
