@@ -14253,11 +14253,8 @@
     "folders.restoreError": "Could not restore this backup. Your current folders are unchanged.",
     "folders.sample": "Research",
     "folders.preview": "Preview of folder icons, names, chat counts and activity",
-    "folders.showTools": "Show folder filter",
     "folders.backupHint": "Contains folder names and chat IDs from this device. Chat messages and files are excluded.",
-    "folders.folderMenu": "Folder options",
-    "folders.selectedProject": "New chats use the project selected in the composer.",
-    "folders.moveToGeneral": "Move to General"
+    "folders.selectedProject": "Choose a project in the new chat header before sending. Chats in one folder can use different projects."
   },
   "notes": {
     "settings.language.aiOff": "Segmented button: the agent picks its reply language",
